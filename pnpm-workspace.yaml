@@ -1,0 +1,74 @@
+# pnpm settings (supply-chain hardening)
+# 単一パッケージでも pnpm の設定ファイルとして機能する。
+
+# 公開直後の新バージョンを採用しないクールダウン (分単位)。
+# 乗っ取り直後に公開された悪性バージョンの自動取り込みを防ぐ。1440 分 = 1 日。
+# Dependabot は pnpm の minimumReleaseAge を認識せず、窓内の新版で即 PR を
+# 作るため install (--frozen-lockfile) が ERR_PNPM_NO_MATCHING_VERSION で
+# 失敗する。そこで pnpm 側はインストール可能になる下限の 1 日に抑え、
+# PR 作成の遅延は Dependabot 側の cooldown (.github/dependabot.yml, 3 日)
+# に任せる。cooldown >= この minimumReleaseAge を満たす限り install は通る。
+# 緊急のセキュリティ修正を即時採用したい場合は minimumReleaseAgeExclude で
+# 対象パッケージを個別に除外できる。
+minimumReleaseAge: 1440
+
+# クールダウンの適用除外。
+# browserslist エコシステムのブラウザ互換データ群はほぼ毎日リリースされる
+# ため、クールダウンだと解決のたびに窓内の最新版を掴んで CI の
+# --frozen-lockfile が失敗する (pnpm の minimumReleaseAge は古い版へ
+# 自動降格せず検証で弾く)。これらは dev 専用・データのみで dist には
+# 一切バンドルされない (公開される action に含まれない) ため、供給網
+# リスクが小さく除外する。
+minimumReleaseAgeExclude:
+  - baseline-browser-mapping
+  - caniuse-lite
+  - electron-to-chromium
+
+# インストール時ビルドスクリプト (postinstall 等) は pnpm 既定で全ブロックされる。
+# 各パッケージのビルド可否を明示する。原則 false (= 実行しない) を維持する。
+# unrs-resolver は jest のモジュール解決器。プリビルドバイナリ
+# (@unrs/resolver-binding-*) が optional dependency で入るためネイティブ
+# ビルドは不要 → false。
+allowBuilds:
+  unrs-resolver: false
+  # @parcel/watcher は jest のファイル監視器。jest-haste-map@30.5.0 が
+  # 30.4.1 までの walker + optional fsevents を置き換えて直接依存に加えた。
+  # プリビルドバイナリ (@parcel/watcher-<os>-<cpu>) が optional dependency
+  # で入るためネイティブビルドは不要 → false。
+  '@parcel/watcher': false
+
+# 推移的依存のバージョン強制 (セキュリティ修正)。
+# (qs の override は typed-rest-client@3.1.2 が qs@^6.16.0 を要求するように
+# なったため撤去した。)
+overrides:
+  # js-yaml: jest のカバレッジ機構 (@jest/transform → babel-plugin-istanbul →
+  # @istanbuljs/load-nyc-config) が js-yaml@^3.13.1 をピン留めしており、修正版
+  # 4.2.0 を使う上流が存在しない。GHSA (js-yaml <=4.1.1 / 修正 >=4.2.0) を塞ぐ
+  # ため override で 4 系へ引き上げる。当プロジェクトは jest のカバレッジを
+  # 一切使わない (jest.config.mjs に collectCoverage なし / transform は
+  # jest-transform.cjs の型ストリップのみ) ため load-nyc-config は実行されず、
+  # js-yaml 3→4 の API 差異 (safeLoad
+  # 削除等) の影響を受けない。3 系のみを対象にするためセレクタを付ける。
+  js-yaml@^3: '^4.2.0'
+  # minimatch: GHSA-g3hv-75wg-m249 (>=7.0.0 <11.0.1、修正は 11.0.1 以降のみで
+  # 9.x / 10.x へのバックポートなし)。jest 経由の glob@10 / glob@13 /
+  # test-exclude が minimatch@^9 / ^10 を要求し、最新の上流も 11 系を使わない
+  # ため override で 11 系へ引き上げる。dev 専用で dist には含まれない。
+  # 撤去条件は下の glob と共通 (glob の項を参照)。
+  'minimatch@<11.0.1': '^11.0.1'
+  # glob: minimatch 11 は Minimatch.set のワイルドカード部分を RegExp ではなく
+  # Matcher で返すが、glob 13 以前の Processor は string / GLOBSTAR / RegExp
+  # しか扱わないため、上の override だけだとワイルドカードを含むパターンが
+  # 1 件も一致しなくなる (jest-runtime のモジュール解決や jest-config の
+  # projects で使う glob.sync が壊れる。jest のテスト一式は通ってしまうので
+  # テストでは検出できない)。そこで minimatch 11 対応の glob 14 系へ揃える。
+  # あわせて GHSA-3g3m-2fjr-6pw4 (glob >=9.0.0 <=14.0.1、修正 14.0.2) も
+  # 解消する。
+  # 撤去条件 (minimatch と共通): jest 本体 (jest-runtime / jest-config /
+  # @jest/reporters の glob) だけでなく、babel-plugin-istanbul 経由の
+  # test-exclude が要求する glob と minimatch も含め、すべての推移的依存が
+  # 修正済みの版 (glob >=14.0.2 / minimatch >=11.0.1) を要求するようになって
+  # から両方を同時に撤去する。一部の経路だけを見て撤去すると修正前の版が戻る。
+  # 撤去前に override を外した状態で `pnpm why glob` / `pnpm why minimatch`
+  # を実行し、修正前の版が残っていないことを確かめる。
+  'glob@<14.0.2': '^14.0.2'
