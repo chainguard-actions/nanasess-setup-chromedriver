@@ -1,6 +1,16 @@
 {
   "owner": "nanasess",
   "repo": "setup-chromedriver",
-  "version": "",
-  "url": "https://github.com/nanasess/setup-chromedriver"
+  "version": "v3.2.0",
+  "commit_sha": "59d701a33c3333f6537b49f7ae554dc1bf4e8893",
+  "url": "https://github.com/nanasess/setup-chromedriver",
+  "policy_sha": "374911c4be584df24e6da57af2d990570ef0f859",
+  "test_policy_sha": "843adf9e4b8f85d0c08b27b9d0b09dd094b54702",
+  "test_agent_version": "2",
+  "harden_agent_version": "2",
+  "dist_artifact": {
+    "gcs_uri": "gs://patch-actions-node-artifacts/dist-artifacts/nanasess/setup-chromedriver/v3.2.0/sha256-996664b65f0f6d042a7a1add4bd801ed5928400bb7959cb7267c9515531d244e.tar.gz",
+    "sha256": "996664b65f0f6d042a7a1add4bd801ed5928400bb7959cb7267c9515531d244e",
+    "size_bytes": 707010
+  }
 }
