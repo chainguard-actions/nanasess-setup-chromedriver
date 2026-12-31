@@ -15,6 +15,7 @@ Hardened by [Chainguard](https://www.chainguard.dev) from the upstream action at
 | v3.1.0 | [`v3.1.0`](https://github.com/chainguard-actions/nanasess-setup-chromedriver/tree/v3.1.0) | [`7e553de`](https://github.com/nanasess/setup-chromedriver/commit/7e553dedcb968f1fde07d1566c39f3f97ea60b5b) | [`HARDENING.md`](https://github.com/chainguard-actions/nanasess-setup-chromedriver/blob/v3.1.0/HARDENING.md) |
 | v3.2.0 | [`v3.2.0`](https://github.com/chainguard-actions/nanasess-setup-chromedriver/tree/v3.2.0) | [`59d701a`](https://github.com/nanasess/setup-chromedriver/commit/59d701a33c3333f6537b49f7ae554dc1bf4e8893) | [`HARDENING.md`](https://github.com/chainguard-actions/nanasess-setup-chromedriver/blob/v3.2.0/HARDENING.md) |
 | v4.0.0 | [`v4.0.0`](https://github.com/chainguard-actions/nanasess-setup-chromedriver/tree/v4.0.0) | [`c954543`](https://github.com/nanasess/setup-chromedriver/commit/c954543d62a32c416224732ded80d255db2b4c0f) | [`HARDENING.md`](https://github.com/chainguard-actions/nanasess-setup-chromedriver/blob/v4.0.0/HARDENING.md) |
+| v4.1.0 | [`v4.1.0`](https://github.com/chainguard-actions/nanasess-setup-chromedriver/tree/v4.1.0) | [`9f66d22`](https://github.com/nanasess/setup-chromedriver/commit/9f66d221c808d7ffe596e51c4512fa9501627828) | [`HARDENING.md`](https://github.com/chainguard-actions/nanasess-setup-chromedriver/blob/v4.1.0/HARDENING.md) |
 
 ## Privacy
 
